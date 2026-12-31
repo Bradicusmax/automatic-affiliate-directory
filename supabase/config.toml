@@ -1,0 +1,6 @@
+project_id = "directory-community"
+[auth]
+enable_signup = false
+[functions.research-tool]
+# The handler checks the caller with Auth and a mandatory operator allowlist.
+verify_jwt = false

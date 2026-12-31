@@ -1,0 +1,9 @@
+.env*
+!.env.example
+*.log
+node_modules
+dist
+.vercel
+supabase/.temp
+supabase/.branches
+.DS_Store
