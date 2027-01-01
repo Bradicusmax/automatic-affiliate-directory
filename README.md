@@ -53,4 +53,6 @@ This edition is designed for a small group of trusted users. Each account starts
 - [Backups, privacy, troubleshooting and limits](docs/setup.md#maintenance-and-limits)
 - [Run the test suite](docs/setup.md#isolated-checks)
 
-**License status** — This repository is private. No public license has been granted.
+## License
+
+The [Automatic Affiliate Directory Community License](LICENSE.md) allows self-hosting, modification, affiliate earnings and redistribution under its terms. Operating a competing commercial hosted service using this code requires separate written permission.
