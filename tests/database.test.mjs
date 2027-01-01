@@ -72,3 +72,18 @@ test("clean install, revisions, filtering, isolated owners and anonymous clicks"
     await db.close();
   }
 });
+
+test("handpicked embeds respect order and exclude unselected and future links", async () => {
+  const db = await database();
+  try {
+    const d = (await db.query("select get_directory_state() as doc")).rows[0].doc;
+    d.rows = ["one", "two", "later"].map(name=>({id:crypto.randomUUID(), name, live:true, tags:[], spaces:[]}));
+    const order = [d.rows[1].id,d.rows[0].id];
+    const id = crypto.randomUUID();
+    d.widgets = [{id, manual_only:true, pinned_tool_ids:[...order].reverse(), product_order:order, category_ids:[],tag_ids:[],excluded_tool_ids:[]}];
+    await db.query("select save_directory_state($1)",[JSON.stringify(d)]);
+    await db.exec("set role anon");
+    const result=(await db.query("select read_widget($1) as doc",[id])).rows[0].doc;
+    assert.deepEqual(result.rows.map(r=>r.id),order);
+  } finally {await db.close()}
+});

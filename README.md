@@ -1,5 +1,7 @@
 # Automatic Affiliate Directory
 
+**For your own recommendations.** This self-hosted edition has no public registration, checkout, sales site or support desk. Keep signups disabled. Existing installations should apply the [widget migration](supabase/migrations/20270101000100_widget_selection.sql) before upgrading.
+
 **Turn the traffic you already get into opportunities to earn affiliate commissions.** Put your recommendations on thank-you pages, popular articles and resource pages. Choose what each audience sees and update it all from one dashboard.
 
 [Self-host the Community Edition](docs/setup.md) · [Explore Hosted Pro](https://autoaffiliatedirectory.com/)
@@ -29,7 +31,7 @@ You supply the affiliate links you already have. The directory helps you display
 ## Build your first placement
 
 1. **Add your products.** Paste a name and affiliate link, add several at once or import a CSV. Keep your short link as the destination and use the official product site for logo lookup and optional research.
-2. **Choose what belongs on each page.** Create a widget for your thank-you page with the tools a new customer might need next. Create another for your resources page with your full library. Use workspaces to separate businesses and filters to narrow each selection.
+2. **Choose what belongs on each page.** Create a widget for your thank-you page with the tools a new customer might need next. Create another for your resources page with your full library. Pick published links and drag to reorder them. Use automatic rules to add future matches.
 3. **Preview and embed.** Add an affiliate disclosure, check the selection and paste the JavaScript or iframe into your site’s HTML block.
 4. **Compare clicks.** Open Performance and choose a date range. Compare products, widgets and workspaces. Give each placement its own widget to see which page drives clicks. Check your affiliate program for actual sales and commissions.
 

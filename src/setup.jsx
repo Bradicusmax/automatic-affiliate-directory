@@ -9,7 +9,7 @@ export function Setup() {
           your user under Authentication.
         </li>
         <li>
-          Run the SQL file from supabase/migrations in the new project’s SQL
+          Run both SQL files in filename order from supabase/migrations in the new project’s SQL
           editor.
         </li>
         <li>

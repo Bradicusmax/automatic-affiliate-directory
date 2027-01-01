@@ -2,7 +2,6 @@ import React from "react";
 import {
   Box,
   ChartNoAxesCombined,
-  CircleHelp,
   Globe,
   Layers,
   LayoutGrid,
@@ -18,7 +17,6 @@ export const sections = [
   ["Performance", ChartNoAxesCombined],
   ["Directory", Globe],
   ["Settings", Settings],
-  ["Help", CircleHelp],
 ] as const;
 
 type Props = {

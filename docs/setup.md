@@ -7,7 +7,7 @@ Use a dedicated Supabase project, Node.js 24 LTS or newer, npm and an HTTPS host
 ## First install
 
 1. Use a fresh Supabase project. Keep the Data API enabled for the public schema. Do not expose the aad_private schema. Disable new signups in Authentication. Under Users create a confirmed email/password user for yourself. Use the dashboard to provision or recover trusted accounts. Each account has a separate library.
-2. In the new project's SQL editor run [the migration](../supabase/migrations/20261231000100_directory.sql) once as the project owner. It creates new tables and functions. Alternatively, point the Supabase CLI at that same new project and run the following from the repository root. Check the project reference before applying.
+2. In the new project's SQL editor run [the migration](../supabase/migrations/20261231000100_directory.sql) once as the project owner, then apply [widget selection](../supabase/migrations/20270101000100_widget_selection.sql). Existing installations need only the second migration before upgrading the app. The updated editor requires this migration to ensure embeds honor your selection. It creates new tables and functions. Alternatively, point the Supabase CLI at that same new project and run the following from the repository root. Check the project reference before applying.
 
    ```sh
    supabase login
@@ -34,7 +34,7 @@ Changing public environment settings requires a new build. Use the final public 
 ## First widget
 
 1. Add a product name and destination URL. A short URL is fine. Use the official website separately for logo lookup and optional research. For CSV, start with the columns `name,affiliate_link` or export a template. Review imported drafts and publish the ones you want public.
-2. In Widgets, create and name a widget. Choose a workspace and filters. An unrestricted widget includes all published products. Individual inclusion can override category and tag filters within the workspace. Recommendations, tags and destination links are public. Add your disclosure and save.
+2. In Widgets, create and name a widget. Choose a workspace and click Add products. Drag to reorder, or use the arrows. Optional automatic rules include matching published products. With automatic selection on and no filters, all published products in the workspace qualify unless individually removed. Recommendations, tags and destination links are public. Add your disclosure and save.
 3. Open Preview in a signed-out window and check the products. Copy code into a custom HTML area of your site. JavaScript uses a shadow root and anonymous database requests. The iframe loads the public page. Both reflect changes on reload.
 4. Use separate widgets to compare placements. Refresh Performance to see recent clicks. Public click counts are estimates and can include bots or repeats. They do not determine commissions.
 

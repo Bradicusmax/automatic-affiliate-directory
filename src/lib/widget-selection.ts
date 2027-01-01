@@ -6,6 +6,8 @@ export function widgetSelection<
   tagIds?: string[],
   excludedToolIds?: string[],
   pinnedToolIds?: string[],
+  productOrder?: string[],
+  manualOnly = false,
 ) {
   const excluded = new Set(excludedToolIds ?? []);
   const pinned = new Set(pinnedToolIds ?? []);
@@ -13,17 +15,19 @@ export function widgetSelection<
     categoryIds && categoryIds.length > 0 ? new Set(categoryIds) : null;
   const tagSet = tagIds && tagIds.length > 0 ? new Set(tagIds) : null;
 
-  const matched = allTools.filter((t) => {
-    if (catSet) {
-      const tCats = (t.category_ids ?? []) as string[];
-      if (!tCats.some((c) => catSet.has(c))) return false;
-    }
-    if (tagSet) {
-      const tTags = (t.tag_ids ?? []) as string[];
-      if (!tTags.some((tg) => tagSet.has(tg))) return false;
-    }
-    return true;
-  });
+  const matched = manualOnly
+    ? []
+    : allTools.filter((t) => {
+        if (catSet) {
+          const tCats = (t.category_ids ?? []) as string[];
+          if (!tCats.some((c) => catSet.has(c))) return false;
+        }
+        if (tagSet) {
+          const tTags = (t.tag_ids ?? []) as string[];
+          if (!tTags.some((tg) => tagSet.has(tg))) return false;
+        }
+        return true;
+      });
 
   const visibleMap = new Map<string, T>();
   for (const t of matched) {
@@ -33,5 +37,12 @@ export function widgetSelection<
     if (pinned.has(t.id)) visibleMap.set(t.id, t);
   }
 
-  return Array.from(visibleMap.values());
+  const result = Array.from(visibleMap.values());
+  if (!productOrder?.length) return result;
+  const rank = new Map(productOrder.map((id, i) => [id, i]));
+  return result.sort(
+    (a, b) =>
+      (rank.get(a.id) ?? productOrder.length) -
+      (rank.get(b.id) ?? productOrder.length),
+  );
 }

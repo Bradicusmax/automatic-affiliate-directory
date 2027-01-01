@@ -33,7 +33,7 @@ await page.route("**/*", async (r) => {
   const op = url.pathname.split("/").pop();
   if (
     ![
-      "get_directory_state",
+      "get_directory_state_v2",
       "save_directory_state",
       "record_widget_click",
       "read_widget",
@@ -72,18 +72,24 @@ try {
     "Performance",
     "Categories & tags",
     "Settings",
-    "Help",
     "Directory",
     "Widgets",
   ])
     await page.locator('aside button[title="' + title + '"]').click();
   await click("Create widget");
   await page.getByLabel("Widget name").fill("Sample placement");
+  await click("Add products");
+  await page.locator("dialog input[type=checkbox]").check();
+  await click("Add selected (1)");
+  await page.getByLabel("Disclosure wording").selectOption("-1");
+  await page.getByLabel("Custom disclosure").fill("Sample disclosure");
   await click("Save widget");
   await page.waitForSelector('.badge:text("Saved")');
   const state = (await db.query("select get_directory_state() as doc")).rows[0]
     .doc;
   assert.equal(state.rows.length, 1);
+  assert.equal(state.widgets[0].manual_only,true);
+  assert.equal(state.widgets[0].disclosure,"Sample disclosure");
   const path = "/w/" + state.widgets[0].id;
   await page.goto(origin + path);
   assert.equal(

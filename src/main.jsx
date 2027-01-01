@@ -27,7 +27,7 @@ function Start() {
       .then((result) => {
         if (valid) {
           if (result?.id === uid) set(result);
-          else fail("Check your database migration and reload.");
+          else fail("Apply both SQL migrations in filename order and reload.");
         }
       })
       .catch(() => fail("Cannot load directory. Reload to retry."));

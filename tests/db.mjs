@@ -11,6 +11,7 @@ export async function database() {
   await db.exec(
     readFileSync("supabase/migrations/20261231000100_directory.sql", "utf8"),
   );
+  await db.exec(readFileSync("supabase/migrations/20270101000100_widget_selection.sql", "utf8"));
   await db.exec(`set role authenticated; set test.uid='${owner}'`);
   return db;
 }

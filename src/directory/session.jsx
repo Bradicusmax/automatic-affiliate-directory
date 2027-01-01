@@ -33,13 +33,15 @@ const widget = (w) => ({
   background_color: w.background_color,
   category_ids: w.category_ids || [],
   tag_ids: w.tag_ids || [],
+  product_order: w.product_order || [],
+  manual_only: !!w.manual_only,
   pinned_tool_ids: w.pinned_tool_ids || [],
   excluded_tool_ids: w.excluded_tool_ids || [],
   space: w.space || "",
 });
 
 export async function getState() {
-  const { data, error, status } = await supabase.rpc("get_directory_state");
+  const { data, error, status } = await supabase.rpc("get_directory_state_v2");
   return error ? reply({ error: error.message }, status || 500) : reply(data);
 }
 

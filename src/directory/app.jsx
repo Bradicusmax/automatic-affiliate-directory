@@ -1,6 +1,5 @@
 import { post, getState } from "./session.jsx";
 import { Sidebar, sections } from "./Sidebar";
-import { Help } from "./guide.jsx";
 import { Performance } from "./performance.jsx";
 import { SettingsPage } from "./spaces.jsx";
 import { assignSpace, scopeRows, spaceName } from "./spaces.mjs";
@@ -376,7 +375,7 @@ export default function App({ data, initialSection = "Products" }) {
             <Menu />
           </button>
           {(spaces.length > 1 || !!active) &&
-            !["Settings", "Help"].includes(page) && (
+            page !== "Settings" && (
               <select
                 className="scope"
                 aria-label="Filter workspace"
@@ -438,8 +437,6 @@ export default function App({ data, initialSection = "Products" }) {
               }}
               rows={scopedRows}
             />
-          ) : page === "Help" ? (
-            <Help nav={nav} />
           ) : page === "Widgets" ? (
             <Widgets
               key={active}

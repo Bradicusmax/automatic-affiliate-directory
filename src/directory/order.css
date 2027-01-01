@@ -1,0 +1,65 @@
+.aad-directory .order-list {
+  margin: 10px 0;
+  max-height: 330px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.aad-directory .order-row {
+  display: flex;
+  align-items: center;
+  background: white;
+  padding: 4px;
+  border-bottom: 1px solid var(--line);
+  gap: 2px;
+}
+.aad-directory .order-row.moving {
+  background: #f2efff;
+  box-shadow: 0 6px 18px #33217721;
+}
+.aad-directory .order-row > span:first-child,
+.aad-directory .order-row button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 36px;
+  min-height: 36px;
+  flex: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #565e7a;
+  border-radius: 7px;
+}
+.aad-directory .order-row > span:first-child {
+  cursor: grab;
+  touch-action: none;
+}
+.aad-directory .order-row > span:first-child:hover,
+.aad-directory .order-row button:hover {
+  background: #eeebff;
+  color: var(--ink);
+}
+.aad-directory .order-row button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+.aad-directory .order-row small {
+  color: var(--quiet);
+  min-width: 18px;
+  text-align: center;
+}
+.aad-directory .order-row strong {
+  font-size: 13px;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-left: 4px;
+}
+.aad-directory .product-order button.reset-order {
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+  min-height: 30px;
+}

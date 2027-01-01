@@ -1,3 +1,4 @@
+import { WidgetControls, disclosures } from "./WidgetControls";
 import { eligible, spaceName } from "./spaces.mjs";
 import React, { useState as state } from "react";
 import {
@@ -21,8 +22,10 @@ export const blank = () => ({
   name: "",
   title: "",
   disclosure: "",
+  manual_only: true,
   category_ids: [],
   tag_ids: [],
+  product_order: [],
   pinned_tool_ids: [],
   excluded_tool_ids: [],
   height: 800,
@@ -40,11 +43,11 @@ export function matches(w, rows) {
     w.tag_ids,
     w.excluded_tool_ids,
     w.pinned_tool_ids,
+    w.product_order,
+    w.manual_only,
   );
 }
-function toggle(arr, v) {
-  return arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v];
-}
+
 export function CopyFields({ r }) {
   return (
     <>
@@ -165,13 +168,12 @@ export function Widgets({
   const [mode, modeTo] = state(""),
     [w, edit] = state(null),
     [phone, resize] = state(false),
-    [js, format] = state(true),
-    [filter, filterBy] = state("All");
+    [js, format] = state(true);
   function start(item, m) {
     edit(item);
     modeTo(m);
     resize(false);
-    filterBy("All");
+
     window.scrollTo(0, 0);
   }
   function save(item) {
@@ -184,9 +186,7 @@ export function Widgets({
     if (active && active !== item.space) switchSpace(item.space || "");
     toast("Widget updated");
   }
-  function field(k, v) {
-    edit({ ...w, [k]: v });
-  }
+
   function back() {
     if (
       mode === "Edit" &&
@@ -216,7 +216,7 @@ export function Widgets({
                 {
                   ...blank(),
                   space: active,
-                  disclosure: prefs.disclosure,
+                  disclosure: prefs.disclosure || disclosures[0],
                   height: prefs.height,
                   background_color: prefs.color,
                 },
@@ -298,8 +298,7 @@ export function Widgets({
       w.height +
       '"></iframe>';
   const code = snippet;
-  const pinned = w.pinned_tool_ids,
-    hidden = w.excluded_tool_ids;
+
   return (
     <>
       <button onClick={back}>
@@ -307,15 +306,25 @@ export function Widgets({
         All widgets
       </button>
       <div className="heading widgetTitle">
-        <h1>{mode === "Edit" ? "Widget editor" : w.name}</h1>
+        <h1>{mode === "Edit" ? "Edit widget" : w.name}</h1>
         {mode === "Edit" && (
-          <button
-            className="primary"
-            disabled={!w.name.trim()}
-            onClick={() => save({ ...w, name: w.name.trim() })}
-          >
-            Save widget
-          </button>
+          <div className="flex">
+            <button
+              onClick={() =>
+                document.getElementById("widget-preview").scrollIntoView()
+              }
+            >
+              <Eye />
+              Preview
+            </button>
+            <button
+              className="primary"
+              disabled={!w.name.trim()}
+              onClick={() => save({ ...w, name: w.name.trim() })}
+            >
+              Save widget
+            </button>
+          </div>
         )}
       </div>
       {mode === "Delete" ? (
@@ -370,152 +379,14 @@ export function Widgets({
           </button>
         </section>
       ) : (
-        <div className={mode === "Edit" ? "builder" : ""}>
+        <div className={mode === "Edit" ? "wc-editor" : ""}>
           {mode === "Edit" && (
-            <section className="settings">
-              <h3>Identity</h3>
-              {[
-                ["name", "Widget name"],
-                ["title", "Public heading"],
-                ["disclosure", "Affiliate disclosure"],
-              ].map(([k, l]) => (
-                <label key={k}>
-                  {l}
-                  <input
-                    value={w[k]}
-                    onChange={(e) => field(k, e.target.value)}
-                  />
-                </label>
-              ))}
-              <label>
-                Workspace
-                <select
-                  aria-label="Widget workspace"
-                  value={w.space || ""}
-                  onChange={(e) => field("space", e.target.value)}
-                >
-                  <option value="">All workspaces</option>
-                  {spaces.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <p>
-                Only published products in this workspace can appear, including
-                individual overrides.
-              </p>
-              <h3>Product rules</h3>
-              <p>
-                Leave a group empty to include all. Products must match both
-                active groups.
-              </p>
-              {[
-                ["category_ids", "Categories", categories],
-                ["tag_ids", "Tags", tags],
-              ].map(([key, title, opts]) => (
-                <div key={key}>
-                  <h4>{title}</h4>
-                  <div className="chips">
-                    {[...new Set([...opts, ...w[key]])].map((x) => (
-                      <button
-                        key={x}
-                        aria-pressed={w[key].includes(x)}
-                        onClick={() => field(key, toggle(w[key], x))}
-                      >
-                        {w[key].includes(x) && <Check />}
-                        {x}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-              <h3>Individual products</h3>
-              <select
-                aria-label="Show products"
-                value={filter}
-                onChange={(e) => filterBy(e.target.value)}
-              >
-                {["All", "Visible", "Overrides"].map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-              {eligible(rows, w.space).map((r) => {
-                const id = String(r.id),
-                  v = pinned.includes(id)
-                    ? "Always include"
-                    : hidden.includes(id)
-                      ? "Hide"
-                      : "Auto",
-                  on = items.some((t) => t.id === id);
-                if (
-                  (filter === "Visible" && !on) ||
-                  (filter === "Overrides" && v === "Auto")
-                )
-                  return null;
-                return (
-                  <div key={id} className="override">
-                    <Mark r={r} size={27} />
-                    <span>
-                      {r.name}
-                      <em>{on ? "Visible" : "Hidden"}</em>
-                    </span>
-                    <select
-                      aria-label={"Override " + r.name}
-                      value={v}
-                      onChange={(e) => {
-                        const a = e.target.value;
-                        edit({
-                          ...w,
-                          pinned_tool_ids: [
-                            ...pinned.filter((x) => x !== id),
-                            ...(a === "Always include" ? [id] : []),
-                          ],
-                          excluded_tool_ids: [
-                            ...hidden.filter((x) => x !== id),
-                            ...(a === "Hide" ? [id] : []),
-                          ],
-                        });
-                      }}
-                    >
-                      <option>Auto</option>
-                      <option>Always include</option>
-                      <option>Hide</option>
-                    </select>
-                  </div>
-                );
-              })}
-              <h3>Appearance</h3>
-              <label>
-                Background
-                <input
-                  type="color"
-                  value={w.background_color}
-                  onChange={(e) => field("background_color", e.target.value)}
-                />
-              </label>
-              <label>
-                Iframe height · {w.height}px
-                <input
-                  type="range"
-                  min="300"
-                  max="2000"
-                  step="50"
-                  value={w.height}
-                  onChange={(e) => field("height", +e.target.value)}
-                />
-              </label>
-              <button
-                className="primary"
-                disabled={!w.name.trim()}
-                onClick={() => save(w)}
-              >
-                Save widget
-              </button>
-            </section>
+            <WidgetControls
+              key={w.id}
+              {...{ w, edit, items, rows, categories, tags, spaces, Mark }}
+            />
           )}
-          <div className="stagewall">
+          <div className="stagewall" id="widget-preview">
             <div className="bar">
               <strong>
                 {mode === "Edit" ? "Draft" : "Saved"} preview · {items.length}{" "}

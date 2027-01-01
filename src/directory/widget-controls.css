@@ -1,0 +1,228 @@
+.aad-directory .wc-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.aad-directory .wc-editor > section {
+  margin: 0;
+  padding: 20px;
+  min-width: 0;
+}
+.aad-directory .wc-editor .stagewall {
+  position: static;
+}
+.aad-directory .wc-editor .flex {
+  flex-wrap: wrap;
+}
+.aad-directory .wc-editor h2 {
+  margin: 0;
+  font-size: 19px;
+}
+.aad-directory .wc-count {
+  background: #efedff;
+  color: var(--ink);
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 13px;
+  vertical-align: middle;
+}
+.aad-directory .wc-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 15px;
+  align-items: center;
+}
+.aad-directory .wc-fields label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 13px;
+  min-width: 0;
+}
+.aad-directory .wc-editor :is(input, select, textarea) {
+  color-scheme: only light;
+  width: 100%;
+  font-weight: 400;
+  min-width: 0;
+}
+.aad-directory .wc-editor input[type="color"] {
+  padding: 4px;
+}
+.aad-directory .wc-editor .wc-options {
+  padding: 0;
+}
+.aad-directory .wc-options details,
+.aad-directory .wc-note {
+  padding: 15px 20px;
+}
+.aad-directory .wc-options details {
+  border-bottom: 1px solid var(--line);
+}
+.aad-directory .wc-options summary {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.aad-directory .wc-options summary::-webkit-details-marker {
+  display: none;
+}
+.aad-directory .wc-options summary svg:last-child {
+  margin-left: auto;
+}
+.aad-directory .wc-options details[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.aad-directory .wc-options :is(.wc-fields, p, .chips) {
+  margin: 12px 0;
+}
+.aad-directory .wc-switch {
+  border: 0;
+  padding: 0;
+  min-height: 30px;
+}
+.aad-directory .wc-switch i {
+  display: block;
+  background: #858a9a;
+  border-radius: 25px;
+  width: 40px;
+  padding: 3px;
+}
+.aad-directory .wc-switch i:before {
+  content: "";
+  display: block;
+  width: 17px;
+  height: 17px;
+  background: white;
+  border-radius: 100%;
+}
+.aad-directory .wc-switch[aria-checked="true"] i {
+  background: var(--ink);
+}
+.aad-directory .wc-switch[aria-checked="true"] i:before {
+  margin-left: auto;
+}
+.aad-directory .wc-picker {
+  color-scheme: only light;
+  background: #fff;
+  color: #1d2034;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  border: 1px solid #e5e6ed;
+  border-radius: 15px;
+  width: min(480px, 94vw);
+  padding: 22px;
+  box-shadow: 0 18px 60px #21234726;
+  max-height: 92dvh;
+  overflow: auto;
+}
+.aad-directory .wc-picker::backdrop {
+  background: rgba(47, 49, 83, 0.19);
+}
+.aad-directory .wc-picker > input {
+  margin: 12px 0;
+}
+.aad-directory .wc-results {
+  max-height: 48dvh;
+  overflow: auto;
+}
+.aad-directory .wc-results label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+.aad-directory .wc-results label:hover {
+  background: #f7f8fb;
+}
+.aad-directory .wc-results label:has(:checked) {
+  background: #efedff;
+}
+.aad-directory .wc-results input[type="checkbox"] {
+  width: 18px;
+  min-height: 18px;
+  flex: none;
+  accent-color: var(--ink);
+}
+.aad-directory .wc-results em {
+  margin-left: auto;
+  max-width: 35%;
+}
+.aad-directory .wc-picker .primary {
+  width: 100%;
+  margin-top: 14px;
+}
+.aad-directory .wc-picker .primary:disabled {
+  opacity: 1;
+  background: #efedff;
+  color: #61578b;
+  border: none;
+}
+.aad-directory .wc-editor .order-row {
+  padding: 9px 6px;
+  gap: 6px;
+}
+.aad-directory .wc-editor .order-row small {
+  margin: 0;
+}
+.aad-directory .wc-editor .order-row strong {
+  font-size: 14px;
+  min-width: 0;
+}
+.aad-directory .wc-editor .order-row em {
+  color: var(--ink);
+}
+.aad-directory .wc-editor .order-row button:last-child:hover {
+  background: #fff1f1;
+  color: #be3241;
+}
+@media (max-width: 650px) {
+  .aad-directory .wc-options summary em,
+  .aad-directory .order-row em {
+    display: none;
+  }
+  .aad-directory .wc-editor > section:not(.wc-options),
+  .aad-directory .wc-options details,
+  .aad-directory .wc-note,
+  .aad-directory .wc-picker {
+    padding: 12px;
+  }
+  .aad-directory .wc-editor .order-row {
+    gap: 1px;
+    padding: 7px 1px;
+  }
+  .aad-directory .wc-editor .order-row button,
+  .aad-directory .wc-editor .order-row span:first-child {
+    width: 30px;
+  }
+  .aad-directory .wc-editor h2 {
+    font-size: 16px;
+  }
+  .aad-directory .widgetTitle {
+    flex-wrap: wrap;
+  }
+}
+.aad-directory .wc-editor .stagewall {
+  grid-row: auto;
+}
+.aad-directory .wc-note .flex {
+  justify-content: flex-start;
+}
+.aad-directory .wc-note strong.spacer {
+  flex: 0 1 auto;
+}
+.aad-directory .wc-picker[open] {
+  z-index: 70;
+}
+.aad-directory .wc-picker input[type="checkbox"] {
+  appearance: auto;
+}
+.aad-directory .wc-editor .order-row strong {
+  overflow-wrap: anywhere;
+}
