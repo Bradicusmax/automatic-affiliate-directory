@@ -1,79 +1,57 @@
-# Automatic Affiliate Directory · Community Edition
+# Automatic Affiliate Directory
 
-Build a directory from affiliate links you already have. Publish different selections on different pages, edit them in one dashboard and compare clicks. This private distribution is intended for a small, trusted installation. There is no hosted account, payment service, subscription limit or shared customer database.
+**Turn the traffic you already get into opportunities to earn affiliate commissions.** Put your recommendations on thank-you pages, popular articles and resource pages. Choose what each audience sees and update it all from one dashboard.
 
-**You supply** a dedicated Supabase project (Postgres, Auth and Data API), an HTTPS static host and your own links. AI and page extraction are optional. Providers may charge for usage. This edition includes manual and CSV entry, workspaces, tags, categories, saved widgets, click reports, dashboard help, JavaScript and iframe embeds. Paste existing short URLs directly. Hosted shortener connections, commercial support, billing, global administration, automated account provisioning and agent integrations are excluded.
+[See Pro Lifetime for $30 once](https://autoaffiliatedirectory.com/pricing) · [Self-host the Community Edition](docs/setup.md) · [Explore the main site](https://autoaffiliatedirectory.com/)
 
-## First install
+![Community Edition product dashboard showing published links, a draft and clicks by product](docs/dashboard.png)
 
-1. Use a fresh Supabase project. Keep the Data API enabled for the public schema. Do not expose the aad_private schema. Disable new signups in Authentication. Under Users create a confirmed email/password user for yourself. Use the dashboard to provision or recover trusted accounts. Each account has a separate library.
-2. In the new project's SQL editor run [the migration](supabase/migrations/20261231000100_directory.sql) once as the project owner. It creates new tables and functions. Alternatively, point the Supabase CLI at that same new project and run the following from the repository root. Check the project reference before applying.
+> **Prefer to skip the setup and separate AI bills?**
+>
+> With **Pro Lifetime**, we handle hosting, the database and updates. AI researches products and drafts sales copy for you to review. You can get started without setting up a server or opening an AI provider account.
+>
+> **[Get Pro Lifetime for a one-time $30 payment →](https://autoaffiliatedirectory.com/pricing)**
 
-   ```sh
-   supabase login
-   supabase link --project-ref YOUR_NEW_PROJECT_REF
-   supabase db push
-   ```
-3. Use Node 24 LTS or newer and npm. From the root run:
+## One link changes. How many pages do you have to edit?
 
-   ```sh
-   npm ci
-   cp .env.example .env.local
-   ```
-4. Edit .env.local. Set VITE_SUPABASE_URL to the new project HTTPS origin without a trailing slash and VITE_SUPABASE_PUBLISHABLE_KEY to its public sb_publishable_ key. Leave VITE_ENABLE_RESEARCH=false. All VITE_ settings are visible to visitors. Never enter admin, service role, provider keys or passwords there.
-5. Run `npm run dev`, open the printed local address and sign in. No public registration screen is included. The first login initializes a blank workspace. Use `npm run build` followed by `npm run preview` to test both the app and the compiled embed script.
+Imagine a partner gives you a new affiliate URL. You’ve recommended that product on a thank-you page, in six articles and inside a course. With hard-coded links, you have eight pages to find and fix.
 
-## Hosting options
+With Automatic Affiliate Directory, you embed a widget on each page once. **Change the product URL in your dashboard and every widget that uses it picks up the change on the next page load.** Stop recommending a product? Move it back to draft.
 
-- **Vercel** — import your repository as a Vite app, add the same public environment settings, use `npm run build` and serve `dist`. The included vercel.json rewrites public widget routes.
-- **Netlify** — use the same command, environment and output. The redirect rule is included in public/_redirects.
-- **Your web server** — serve dist at the domain root via HTTPS. Serve /widget.js as JavaScript, assets as files and /w/* through /index.html. Avoid long caching for widget.js and index.html. Allow framing of public widget routes on the sites you use. Restrict framing of the login and dashboard pages.
+## What your visitors see
 
-Changing public environment settings requires a new build. Use the final public domain before copying code. Embedded sites load JavaScript from that domain, so keep control of its hosting. Use the iframe option on sites where script isolation is preferred.
+![Example widget with an affiliate disclosure, search, filters and three recommendations](docs/widget.png)
 
-## First widget
+*Both screenshots use sample data. The widget shows three of the four published products above. The draft stays private.*
 
-1. Add a product name and destination URL. A short URL is fine. Use the official website separately for logo lookup and optional research. For CSV, start with the columns `name,affiliate_link` or export a template. Review imported drafts and publish the ones you want public.
-2. In Widgets, create and name a widget. Choose a workspace and filters. An unrestricted widget includes all published products. Individual inclusion can override category and tag filters within the workspace. Recommendations, tags and destination links are public. Add your disclosure and save.
-3. Open Preview in a signed-out window and check the products. Copy code into a custom HTML area of your site. JavaScript uses a shadow root and anonymous database requests. The iframe loads the public page. Both reflect changes on reload.
-4. Use separate widgets to compare placements. Refresh Performance to see recent clicks. Public click counts are estimates and can include bots or repeats. They do not determine commissions.
+You supply the affiliate links you already have. The directory helps you display them and track clicks. It doesn’t enroll you in programs or generate affiliate links.
 
-## Optional AI
+## Build your first placement
 
-Skip this entire section to avoid AI costs. The function uses an OpenAI-compatible Chat Completions endpoint. Model-only drafting sends the product name and domain to that provider. For actual website research, configure Firecrawl as well. It receives the full research URL and the model receives extracted text. Only enter public, clean URLs you have permission to process. Never use private links or tracking parameters as research input. Review drafts for accuracy.
+1. **Add your products.** Paste a name and affiliate link, add several at once or import a CSV. Keep your short link as the destination and use the official product site for logo lookup and optional research.
+2. **Choose what belongs on each page.** Create a widget for your thank-you page with the tools a new customer might need next. Create another for your resources page with your full library. Use workspaces to separate businesses and filters to narrow each selection.
+3. **Preview and embed.** Add an affiliate disclosure, check the selection and paste the JavaScript or iframe into your site’s HTML block.
+4. **Compare clicks.** Open Performance and choose a date range. Compare products, widgets and workspaces. Give each placement its own widget to see which page drives clicks. Check your affiliate program for actual sales and commissions.
 
-1. Set spending limits with your providers. Add the following **server-side secrets** in the new Supabase project's Edge Function settings. Never put these in the frontend.
+## Choose how to run it
 
-   | Setting | Value |
-   |---|---|
-   | RESEARCH_USERS | Comma-separated Auth user UUIDs allowed to use your credits. Empty denies all. |
-   | AI_API_KEY | Your model provider key |
-   | AI_MODEL | A chat model available on your account |
-   | AI_BASE_URL | Optional HTTPS API base, defaults to https://api.openai.com/v1. For another compatible provider use its base ending before /chat/completions. |
-   | FIRECRAWL_API_KEY | Optional. Enables website extraction. |
+| | Community Edition | Pro Lifetime |
+|---|---|---|
+| Setup | Connect Supabase and deploy the app | Create a hosted account |
+| Hosting and maintenance | You manage the site, database, backups and upgrades | We manage the service and updates |
+| Product copy | Write it yourself or connect your own AI provider | Built-in AI research and drafting |
+| Cost | No software fee. Hosting, database and optional AI usage may cost extra. | **$30 once** at the current offer |
+| Get started | [Open the setup guide](docs/setup.md) | **[See the lifetime offer →](https://autoaffiliatedirectory.com/pricing)** |
 
-2. Link the CLI to the new project as described above. Run `supabase functions deploy research-tool`. The handler validates bearer tokens through Supabase Auth and checks the UUID allowlist itself. It expects the runtime to supply SUPABASE_URL and SUPABASE_ANON_KEY.
-3. Set VITE_ENABLE_RESEARCH=true and rebuild. Add the public website separately from the affiliate URL. Choose Research & review. If the function fails, enter copy manually. To disable provider access, also clear the allowlist or remove the function. The UI switch alone only hides the controls.
+## For self-hosters
 
-## Maintenance and limits
+This edition is designed for a small group of trusted users. Each account starts with an empty workspace. You control account creation through Supabase. Billing, public signup, platform administration, hosted shortener integrations and commercial support are outside this edition.
 
-- Back up the project before upgrading. Keep the same project and public domain to preserve widget URLs. Apply only new migrations. A product CSV is not a full backup.
-- Dashboard changes save the library as one versioned document. A stale tab cannot overwrite newer changes. Copy unsaved work before reloading after a conflict. Product removal is permanent in this edition.
-- Reports return the latest 50,000 events per account. Events are retained until the operator cleans them up or deletes the account. Review retention and add request limits before exposing a high-volume deployment. Avoid offering unrestricted signup. Manage access through Supabase.
-- Logo lookup can send the product domain to Google’s favicon service. Failed icons fall back to initials. Widgets are public to anyone with their ID. Keep sensitive data out of published listings.
-- An unavailable widget usually means a missing rewrite, invalid configuration, or missing migration. Check the signed-out /w/ URL first. Check that /widget.js returns JavaScript. If setup instructions still appear, verify both frontend variables and rebuild.
+- [Install the database and run locally](docs/setup.md#first-install)
+- [Deploy to Vercel, Netlify or your server](docs/setup.md#hosting-options)
+- [Publish and test a widget](docs/setup.md#first-widget)
+- [Configure optional AI and website extraction](docs/setup.md#optional-ai)
+- [Backups, privacy, troubleshooting and limits](docs/setup.md#maintenance-and-limits)
+- [Run the test suite](docs/setup.md#isolated-checks)
 
-## Isolated checks
-
-```sh
-npm ci
-npm test
-npx playwright install chromium
-npm run test:browser
-deno test --allow-env supabase/functions/research-tool
-npm run build
-```
-
-The browser test uses POSIX shell syntax, local Chromium, simulated Auth and an in-memory PostgreSQL database. It builds a fixture in dist, so always rebuild with your own settings before deployment. The database tests emulate Supabase roles and auth.uid(). Deno tests mock provider responses. These checks do not cover a hosted install or real provider billing. Before distribution, validate a new hosted project, recovery flow, cross-origin embeds and provider responses. Review abuse controls, licenses and third-party notices before public release.
-
-This repository is private. No public redistribution license has been selected.
+**License status** — This repository is private. No public license has been granted.
