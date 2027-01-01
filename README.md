@@ -2,15 +2,15 @@
 
 **Turn the traffic you already get into opportunities to earn affiliate commissions.** Put your recommendations on thank-you pages, popular articles and resource pages. Choose what each audience sees and update it all from one dashboard.
 
-[Self-host the Community Edition](docs/setup.md) · [Explore Pro Lifetime](https://autoaffiliatedirectory.com/)
+[Self-host the Community Edition](docs/setup.md) · [Explore Hosted Pro](https://autoaffiliatedirectory.com/)
 
 ![Community Edition product dashboard showing published links, a draft and clicks by product](docs/dashboard.png)
 
 > **Want us to handle setup and AI research?**
 >
-> With **Pro Lifetime**, we handle hosting, the database and updates. AI researches products and drafts sales copy for you to review. You can get started without setting up a server or opening an AI provider account.
+> With **Hosted Pro**, we handle hosting, the database and updates. AI researches products and drafts sales copy for you to review. You can get started without setting up a server or opening an AI provider account.
 >
-> **[See what Pro Lifetime includes →](https://autoaffiliatedirectory.com/)**
+> **[See what Hosted Pro includes →](https://autoaffiliatedirectory.com/)**
 
 ## One link changes. How many pages do you have to edit?
 
@@ -35,12 +35,12 @@ You supply the affiliate links you already have. The directory helps you display
 
 ## Choose how to run it
 
-| | Community Edition | Pro Lifetime |
+| | Community Edition | Hosted Pro |
 |---|---|---|
 | Setup | Connect Supabase and deploy the app | Create a hosted account |
 | Hosting and maintenance | You manage the site, database, backups and upgrades | We manage the service and updates |
 | Product copy | Write it yourself or connect your own AI provider | Built-in AI research and drafting |
-| Get started | [Open the setup guide](docs/setup.md) | **[Explore Pro Lifetime →](https://autoaffiliatedirectory.com/)** |
+| Get started | [Open the setup guide](docs/setup.md) | **[Explore Hosted Pro →](https://autoaffiliatedirectory.com/)** |
 
 ## For self-hosters
 
