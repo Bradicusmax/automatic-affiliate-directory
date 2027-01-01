@@ -226,3 +226,89 @@
 .aad-directory .wc-editor .order-row strong {
   overflow-wrap: anywhere;
 }
+.aad-directory:has(.wc-editor) header select.scope {
+  display: none;
+}
+.aad-directory .wc-modes,
+.aad-directory .wc-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.aad-directory .wc-modes button {
+  height: auto;
+  white-space: normal;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 16px;
+  gap: 12px;
+}
+.aad-directory .wc-modes button[aria-pressed="true"] {
+  background: #f6f5ff;
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+  color: var(--ink);
+}
+.aad-directory .wc-modes button strong {
+  font-size: 15px;
+}
+.aad-directory .wc-modes button p {
+  margin: 4px 0 0;
+  color: var(--quiet);
+  font-weight: 400;
+  font-size: 13px;
+}
+.aad-directory .wc-modes i {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid #c9c9d8;
+  flex: none;
+  width: 19px;
+  height: 19px;
+  margin-left: auto;
+}
+.aad-directory .wc-modes [aria-pressed="true"] i {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+}
+.aad-directory .wc-rules {
+  margin-top: 16px;
+}
+.aad-directory .wc-rules label {
+  display: grid;
+  gap: 6px;
+  max-width: 440px;
+  font-weight: 600;
+}
+.aad-directory .wc-rules h4 {
+  margin: 12px 0 6px;
+}
+.aad-directory .wc-rules .chips {
+  margin-bottom: 12px;
+}
+.aad-directory .wc-rules .chips button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  height: auto;
+}
+.aad-directory .wc-filters {
+  margin: 0 0 10px;
+  gap: 8px;
+}
+.aad-directory .wc-filters select:first-child:nth-last-child(3) {
+  grid-column: 1/-1;
+}
+@media (max-width: 730px) {
+  .aad-directory .wc-modes {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .aad-directory .wc-modes button {
+    padding: 12px;
+  }
+}

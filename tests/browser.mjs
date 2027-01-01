@@ -78,7 +78,12 @@ try {
     await page.locator('aside button[title="' + title + '"]').click();
   await click("Create widget");
   await page.getByLabel("Widget name").fill("Sample placement");
+  await click("Automatically include");
+  await page.getByLabel("Widget workspace").waitFor();
+  await click("Handpick");
+  await page.getByLabel("Remove Sample from widget").click();
   await click("Add products");
+  await page.getByLabel("Filter by workspace").waitFor();
   await page.locator("dialog input[type=checkbox]").check();
   await click("Add selected (1)");
   await page.getByLabel("Disclosure wording").selectOption("-1");

@@ -34,7 +34,7 @@ Changing public environment settings requires a new build. Use the final public 
 ## First widget
 
 1. Add a product name and destination URL. A short URL is fine. Use the official website separately for logo lookup and optional research. For CSV, start with the columns `name,affiliate_link` or export a template. Review imported drafts and publish the ones you want public.
-2. In Widgets, create and name a widget. Choose a workspace and click Add products. Drag to reorder, or use the arrows. Optional automatic rules include matching published products. With automatic selection on and no filters, all published products in the workspace qualify unless individually removed. Recommendations, tags and destination links are public. Add your disclosure and save.
+2. In Widgets, create and name a widget. Choose Handpick and click Add products to mix links across workspaces. Filter by workspace, category or tag. Alternatively, choose Automatically include and select a workspace. Drag to reorder, or use the arrows. Optional automatic rules include matching published products. With automatic selection on and no filters, all published products in the workspace qualify unless individually removed. Recommendations, tags and destination links are public. Add your disclosure and save.
 3. Open Preview in a signed-out window and check the products. Copy code into a custom HTML area of your site. JavaScript uses a shadow root and anonymous database requests. The iframe loads the public page. Both reflect changes on reload.
 4. Use separate widgets to compare placements. Refresh Performance to see recent clicks. Public click counts are estimates and can include bots or repeats. They do not determine commissions.
 

@@ -215,7 +215,7 @@ export function Widgets({
               start(
                 {
                   ...blank(),
-                  space: active,
+                  space: "",
                   disclosure: prefs.disclosure || disclosures[0],
                   height: prefs.height,
                   background_color: prefs.color,
@@ -383,7 +383,7 @@ export function Widgets({
           {mode === "Edit" && (
             <WidgetControls
               key={w.id}
-              {...{ w, edit, items, rows, categories, tags, spaces, Mark }}
+              {...{ w, active, edit, items, rows, categories, tags, spaces, Mark }}
             />
           )}
           <div className="stagewall" id="widget-preview">

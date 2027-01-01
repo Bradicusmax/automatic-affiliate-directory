@@ -2,13 +2,15 @@ import React, { useState, useRef } from "react";
 import {
   Plus,
   FileText,
+  ListChecks,
   SlidersHorizontal,
   Palette,
   ChevronDown,
   Check,
   X,
 } from "lucide-react";
-import { eligible } from "./spaces.mjs";
+import { parts } from "./model.mjs";
+import { eligible, membership } from "./spaces.mjs";
 import { ProductOrder } from "./ProductOrder";
 import "./widget-controls.css";
 
@@ -86,6 +88,7 @@ function Disclosure({ value, change }) {
 
 export function WidgetControls({
   w,
+  active,
   edit,
   items,
   rows,
@@ -97,20 +100,73 @@ export function WidgetControls({
   const dialog = useRef(null);
   const [q, search] = useState("");
   const [pick, select] = useState([]);
+  const [workspace, setWorkspace] = useState("");
+  const [category, setCategory] = useState("");
+  const [tag, setTag] = useState("");
+  const autoSpace = useRef(w.space || active || "");
+  const frozenMatches = useRef(new Set());
+  const priorPins = useRef([]);
   const ids = items.map((r) => r.id);
-  const available = eligible(rows, w.space).filter((r) => !ids.includes(r.id));
-  const results = available.filter((r) =>
-    [r.name, r.cat, ...r.tags]
-      .join(" ")
-      .toLowerCase()
-      .includes(q.trim().toLowerCase()),
+  const available = eligible(rows, w.manual_only ? "" : w.space).filter(
+    (r) => !ids.includes(r.id),
+  );
+  const results = available.filter(
+    (r) =>
+      membership(r, workspace) &&
+      (!category || parts(r.cat).includes(category)) &&
+      (!tag || r.tags.includes(tag)) &&
+      [r.name, r.cat, ...r.tags]
+        .join(" ")
+        .toLowerCase()
+        .includes(q.trim().toLowerCase()),
   );
   const patch = (values) => edit({ ...w, ...values });
   const pins = w.pinned_tool_ids,
     hidden = w.excluded_tool_ids;
+  function chooseMode(manual) {
+    if (manual === !!w.manual_only) return;
+    if (manual) {
+      autoSpace.current = w.space || "";
+      frozenMatches.current = new Set(ids.filter((id) => !pins.includes(id)));
+      priorPins.current = pins;
+      // Freeze visible matches, without pulling previously hidden pins from other workspaces.
+      const scoped = new Set(
+        rows.filter((r) => membership(r, w.space)).map((r) => r.id),
+      );
+      patch({
+        manual_only: true,
+        space: "",
+        pinned_tool_ids: unique([
+          ...ids,
+          ...pins.filter((id) => scoped.has(id)),
+        ]),
+      });
+    } else {
+      patch({
+        manual_only: false,
+        space: autoSpace.current,
+        pinned_tool_ids: unique([
+          ...pins.filter((id) => !frozenMatches.current.has(id)),
+          ...priorPins.current.filter((id) => !hidden.includes(id)),
+        ]),
+      });
+    }
+  }
   function add() {
+    pick.forEach((id) => frozenMatches.current.delete(id));
+    // Broaden a legacy workspace-bound list only on an explicit cross-workspace addition.
+    const broaden =
+      w.manual_only &&
+      w.space &&
+      rows.some((r) => pick.includes(r.id) && !membership(r, w.space));
+    const retained = broaden
+      ? pins.filter((id) =>
+          rows.some((r) => r.id === id && membership(r, w.space)),
+        )
+      : pins;
     patch({
-      pinned_tool_ids: unique([...pins, ...pick]),
+      space: broaden ? "" : w.space,
+      pinned_tool_ids: unique([...retained, ...pick]),
       excluded_tool_ids: hidden.filter((id) => !pick.includes(id)),
       product_order: unique([...ids, ...pick, ...(w.product_order || [])]),
     });
@@ -142,21 +198,94 @@ export function WidgetControls({
             onChange={(e) => patch({ title: e.target.value })}
           />
         </label>
-        <label>
-          Workspace
-          <select
-            aria-label="Widget workspace"
-            value={w.space || ""}
-            onChange={(e) => patch({ space: e.target.value })}
-          >
-            <option value="">All workspaces</option>
-            {spaces.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </label>
+      </section>
+      <section className="wc-selection">
+        <h2>Choose your products</h2>
+        <div className="wc-modes" role="group" aria-label="Product selection">
+          {[
+            [
+              true,
+              ListChecks,
+              "Handpick",
+              "Choose individual links from any workspace.",
+            ],
+            [
+              false,
+              SlidersHorizontal,
+              "Automatically include",
+              "Add current and future matches from a workspace.",
+            ],
+          ].map(([manual, Icon, label, hint]) => (
+            <button
+              key={label}
+              aria-label={label}
+              aria-pressed={manual === !!w.manual_only}
+              onClick={() => chooseMode(manual)}
+            >
+              <Icon />
+              <div>
+                <strong>{label}</strong>
+                <p>{hint}</p>
+              </div>
+              <i>{manual === !!w.manual_only && <Check />}</i>
+            </button>
+          ))}
+        </div>
+        {!w.manual_only && (
+          <div className="wc-rules">
+            {" "}
+            <label>
+              Workspace
+              <select
+                aria-label="Widget workspace"
+                value={w.space || ""}
+                onChange={(e) => patch({ space: e.target.value })}
+              >
+                <option value="">All workspaces</option>
+                {spaces.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p>
+              Leave filters empty for all published products in this workspace.
+              With both filters, products must match a category and a tag.
+              Handpicked links in this workspace stay included.
+            </p>
+            {[
+              ["category_ids", "Categories", categories],
+              ["tag_ids", "Tags", tags],
+            ].map(([key, label, opts]) => {
+              const all = unique([...opts, ...w[key]]);
+              return (
+                all.length > 0 && (
+                  <div key={key}>
+                    <h4>{label}</h4>
+                    <div className="chips">
+                      {all.map((x) => (
+                        <button
+                          key={x}
+                          aria-pressed={w[key].includes(x)}
+                          onClick={() => patch({ [key]: toggle(w[key], x) })}
+                        >
+                          {w[key].includes(x) && <Check />}
+                          {x}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )
+              );
+            })}
+            {!!hidden.length && (
+              <button onClick={() => patch({ excluded_tool_ids: [] })}>
+                Allow removed products to match again
+              </button>
+            )}
+          </div>
+        )}
       </section>
       <section>
         <div className="flex">
@@ -168,6 +297,9 @@ export function WidgetControls({
             onClick={() => {
               select([]);
               search("");
+              setWorkspace(w.manual_only ? w.space || active || "" : "");
+              setCategory("");
+              setTag("");
               dialog.current.showModal();
             }}
           >
@@ -178,7 +310,7 @@ export function WidgetControls({
         <p>
           {ids.length
             ? "Drag or use the arrows to reorder. Removing a link keeps it in your library."
-            : "Choose published products from your workspace to start this list."}
+            : "Choose published products to start this list."}
         </p>
         <ProductOrder
           items={items}
@@ -201,6 +333,40 @@ export function WidgetControls({
             value={q}
             onChange={(e) => search(e.target.value)}
           />
+          <div className="wc-filters">
+            {w.manual_only && (
+              <select
+                aria-label="Filter by workspace"
+                value={workspace}
+                onChange={(e) => setWorkspace(e.target.value)}
+              >
+                <option value="">All workspaces</option>
+                {spaces.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.name}
+                  </option>
+                ))}
+              </select>
+            )}
+            {[
+              ["category", categories, category, setCategory, "All categories"],
+              ["tag", tags, tag, setTag, "All tags"],
+            ].map(([name, opts, value, setValue, placeholder]) => (
+              <select
+                key={name}
+                aria-label={"Filter by " + name}
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+              >
+                <option value="">{placeholder}</option>
+                {opts.map((o) => (
+                  <option key={o} value={o}>
+                    {o}
+                  </option>
+                ))}
+              </select>
+            ))}
+          </div>
           <div className="wc-results">
             {results.map((r) => (
               <label key={r.id}>
@@ -230,73 +396,6 @@ export function WidgetControls({
         </dialog>
       </section>
       <section className="wc-options">
-        <details>
-          <summary>
-            <SlidersHorizontal />
-            Automatically add products <em>{w.manual_only ? "Off" : "On"}</em>
-            <ChevronDown />
-          </summary>
-          <p>
-            Keep handpicked links and add published products that match your
-            rules. Turning this off keeps the current list.
-          </p>
-          <select
-            aria-label="Automatic products"
-            value={w.manual_only ? "manual" : "rules"}
-            onChange={(e) =>
-              patch(
-                e.target.value === "manual"
-                  ? {
-                      manual_only: true,
-                      pinned_tool_ids: unique([...pins, ...ids]),
-                    }
-                  : { manual_only: false },
-              )
-            }
-          >
-            <option value="manual">Off · choose products myself</option>
-            <option value="rules">On · include matching products</option>
-          </select>
-          {!w.manual_only && (
-            <>
-              <p>
-                Leave both groups empty for all published products in this
-                workspace. Otherwise, products must match at least one choice in
-                each group you use.
-              </p>
-              {[
-                ["category_ids", "Categories", categories],
-                ["tag_ids", "Tags", tags],
-              ].map(([key, label, opts]) => {
-                const all = unique([...opts, ...w[key]]);
-                return (
-                  all.length > 0 && (
-                    <div key={key}>
-                      <h4>{label}</h4>
-                      <div className="chips">
-                        {all.map((x) => (
-                          <button
-                            key={x}
-                            aria-pressed={w[key].includes(x)}
-                            onClick={() => patch({ [key]: toggle(w[key], x) })}
-                          >
-                            {w[key].includes(x) && <Check />}
-                            {x}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )
-                );
-              })}
-              {!!hidden.length && (
-                <button onClick={() => patch({ excluded_tool_ids: [] })}>
-                  Allow removed products to match again
-                </button>
-              )}
-            </>
-          )}
-        </details>
         <details>
           <summary>
             <Palette />
